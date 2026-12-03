@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Mural · Disaster Risk in Ibagué</title>
+<style>
+:root{
+  /* Institutional palette: 60% light neutral · 30% blue/green · 10% amber/red */
+  --paper:#F1F5F9; --card:#F8FAFC; --ink:#1E293B; --muted:#475569; --line:#CBD5E1; --soft:#E2E8F0;
+  --blue:#0F4C81; --steel:#1D4ED8; --sage:#3B7A57; --forest:#2E7D32; --amber:#D97706; --terra:#EA580C; --red:#DC2626;
+  --amenaza:var(--red); --casos:var(--blue); --vuln:var(--amber); --actores:var(--sage); --capac:var(--forest);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--paper);color:var(--ink);line-height:1.5}
+a{color:var(--casos)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+header.hero{background:linear-gradient(135deg,#0B3A63 0%,#0F4C81 60%,#3B7A57 100%);color:#fff;padding:42px 0 30px;position:relative;overflow:hidden}
+header.hero svg.mtn{position:absolute;right:-20px;bottom:-4px;width:520px;max-width:70%;opacity:.22}
+h1{font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.12;margin:.35em 0 .3em;max-width:780px}
+.hero p{max-width:720px;opacity:.9;margin:0 0 14px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;font-size:.82rem}
+.meta span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:4px 10px;border-radius:999px}
+
+nav.tabs{position:sticky;top:0;z-index:20;background:rgba(241,245,249,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+nav.tabs a{white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.88rem;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+nav.tabs a:hover,nav.tabs a.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+nav.tabs a i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+
+section{padding:46px 0 20px;scroll-margin-top:56px}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+h2{font-size:1.6rem;margin:0;color:var(--blue)}
+.tag{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;padding:3px 9px;border-radius:6px}
+.lead{color:var(--muted);max-width:820px;margin:4px 0 22px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 14px;position:relative}
+.stat b{display:block;font-size:1.9rem;line-height:1.1;letter-spacing:-.01em}
+.stat span{display:block;font-size:.88rem;color:var(--ink);margin-top:4px}
+.stat small{display:block;color:var(--muted);font-size:.74rem;margin-top:8px}
+.stat::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--c,var(--blue))}
+
+.two{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;margin-top:22px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.panel h3{margin:0 0 4px;font-size:1.05rem;color:var(--blue)}
+.panel .note{font-size:.76rem;color:var(--muted)}
+#map svg{width:100%;height:auto;display:block}
+.hot{cursor:pointer}
+.hot circle.pulse{animation:pulse 2.2s infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{0%{opacity:.55;transform:scale(1)}100%{opacity:0;transform:scale(2.4)}}
+#mapInfo{min-height:86px;margin-top:10px;padding:12px;border-radius:10px;background:var(--soft);font-size:.9rem}
+#mapInfo strong{display:block;margin-bottom:2px}
+
+.bars .row{display:grid;grid-template-columns:150px 1fr 40px;align-items:center;gap:8px;margin:7px 0;font-size:.86rem;cursor:default}
+.bars .track{background:var(--soft);border-radius:6px;height:18px;overflow:hidden}
+.bars .fill{height:100%;background:var(--blue);border-radius:6px;width:0;transition:width .9s ease}
+.bars .row:hover .fill{filter:brightness(1.15)}
+.bars .row b{text-align:right}
+
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{font:inherit;font-size:.82rem;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.filters button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+.timeline{position:relative;padding-left:26px}
+.timeline::before{content:"";position:absolute;left:8px;top:4px;bottom:4px;width:2px;background:var(--line)}
+.ev{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.ev::before{content:"";position:absolute;left:-24px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--c);border:3px solid var(--paper)}
+.ev .date{font-weight:700;font-size:.82rem;color:var(--c)}
+.ev h4{margin:2px 0 4px;font-size:1rem}
+.ev p{margin:0;font-size:.9rem}
+.ev .src{font-size:.74rem;color:var(--muted);margin-top:6px}
+.ev.hide{display:none}
+.chip{display:inline-block;font-size:.7rem;padding:1px 8px;border-radius:999px;background:var(--soft);margin-left:6px;vertical-align:1px;color:var(--ink);font-weight:600}
+
+.vul{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.vitem{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--vuln);border-radius:12px;padding:14px 16px}
+.vitem h4{margin:0 0 4px;font-size:1rem}
+.vitem p{margin:0;font-size:.9rem}
+.vitem .dim{display:inline-block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--vuln);margin-bottom:4px}
+
+.lahar{margin-top:16px}
+.lahar .scale{position:relative;height:96px;margin:18px 40px 6px}
+.lahar .scale .axis{position:absolute;left:0;right:0;top:36px;height:4px;background:linear-gradient(90deg,#DC2626,#EA580C,#D97706);border-radius:4px}
+.lahar .pt{position:absolute;top:0;height:96px;transform:translateX(-50%);text-align:center;font-size:.8rem;width:130px}
+.lahar .pt b{position:absolute;top:6px;left:0;right:0;font-size:.85rem}
+.lahar .pt::after{content:"";position:absolute;top:30px;left:50%;margin-left:-8px;width:10px;height:10px;border-radius:50%;background:var(--ink);border:3px solid var(--card)}
+.lahar .pt span{position:absolute;top:54px;left:0;right:0;line-height:1.3;color:var(--muted)}
+@media(max-width:600px){.lahar .scale{margin:18px 24px 6px}.lahar .pt{width:76px;font-size:.7rem}.lahar .pt b{font-size:.75rem}}
+
+.actors{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:960px){.actors{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.actors{grid-template-columns:1fr}}
+.acol{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.acol h4{margin:0 0 10px;font-size:.92rem;text-transform:uppercase;letter-spacing:.06em;color:var(--actores)}
+.actor{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;cursor:pointer;background:var(--paper);font-size:.88rem}
+.actor:hover{border-color:var(--actores)}
+.actor .role{display:none;font-size:.82rem;color:var(--muted);margin-top:4px}
+.actor.open .role{display:block}
+.actor .t{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#fff;background:var(--actores);padding:1px 6px;border-radius:4px;margin-left:4px;vertical-align:1px}
+.actor .t.s{background:var(--amber)}.actor .t.c{background:var(--blue)}
+
+.cap{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:860px){.cap{grid-template-columns:1fr}}
+.cbox{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;border-top:5px solid var(--capac)}
+.cbox h4{margin:0 0 2px}
+.cbox .proc{font-size:.74rem;color:var(--capac);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.cbox ul{margin:8px 0 0;padding-left:18px;font-size:.9rem}
+.cbox li{margin-bottom:6px}
+
+.refs{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 22px}
+.refs input{width:100%;font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);margin-bottom:12px;background:var(--paper)}
+.refs ol{margin:0;padding-left:0;list-style:none}
+.refs li{padding:8px 0 8px 2.2em;text-indent:-2.2em;border-bottom:1px solid var(--soft);font-size:.88rem;word-break:break-word}
+.refs li:last-child{border-bottom:0}
+.refs h4{margin:14px 0 4px;font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+footer{padding:30px 0 50px;color:var(--muted);font-size:.8rem;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <svg class="mtn" viewBox="0 0 520 200" aria-hidden="true"><path d="M0 200 L120 80 L170 120 L250 30 L300 70 L330 55 L420 140 L470 110 L520 150 L520 200Z" fill="#fff"/><path d="M250 30 L270 48 L262 52 L250 42 L238 52 L232 48Z" fill="#000" opacity=".25"/></svg>
+  <div class="wrap">
+    <h1>Digital mural: disaster risk in Ibagué, Tolima</h1>
+    <p>Figures, cases, vulnerabilities, actors and capacities related to disaster risk in the capital of Tolima, Colombia.</p>
+    <div class="meta">
+      <span>Prepared by: Jhoan Manuel Tinjaca</span>
+      <span>Group 203428682_1 · Humanitarian Logistics Management · UNAD 2026</span>
+      <span>Information current as of: November 2026</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs"><div class="wrap">
+  <a href="#figures"><i style="background:var(--blue)"></i>Figures</a>
+  <a href="#cases"><i style="background:var(--casos)"></i>Cases</a>
+  <a href="#vulnerabilities"><i style="background:var(--vuln)"></i>Vulnerabilities</a>
+  <a href="#actors"><i style="background:var(--actores)"></i>Actors</a>
+  <a href="#capacities"><i style="background:var(--capac)"></i>Capacities</a>
+  <a href="#references"><i style="background:var(--muted)"></i>References</a>
+</div></nav>
+
+<main class="wrap">
+
+<!-- FIGURES -->
+<section id="figures">
+  <div class="sec-head"><h2>Ibagué in figures</h2><span class="tag" style="background:var(--blue)">Risk profile</span></div>
+
+  <div class="stats">
+    <div class="stat" style="--c:var(--blue)"><b>529,635</b><span>inhabitants (adjusted census)</span><small>DANE, 2018 National Census</small></div>
+    <div class="stat" style="--c:var(--blue)"><b>1,439 km²</b><span>13 urban districts (comunas) · 17 rural districts (corregimientos) · 140 villages (veredas)</span><small>Ibagué Municipal DRM Plan</small></div>
+    <div class="stat" style="--c:var(--sage)"><b>17 km</b><span>from the urban area to the Cerro Machín volcano</span><small>SGC, 2026</small></div>
+    <div class="stat" style="--c:var(--vuln)"><b>≈80%</b><span>of the city's water comes from the Combeima intake</span><small>IBAL, 2024</small></div>
+    <div class="stat" style="--c:var(--amenaza)"><b>219</b><span>deaths in recorded disasters (1917–2016)</span><small>DesInventar, in the Municipal DRM Plan</small></div>
+    <div class="stat" style="--c:var(--amber)"><b>10,382</b><span>people left homeless or in need of aid, and 1,896 homes destroyed</span><small>DesInventar, in the Municipal DRM Plan</small></div>
+    <div class="stat" style="--c:var(--casos)"><b>≈50,000</b><span>people exposed to lahars from Nevado del Tolima along the Combeima</span><small>Ibagué Municipal DRM Plan</small></div>
+    <div class="stat" style="--c:var(--terra)"><b>181</b><span>wildfire and burning emergencies in July 2026 (124 in July 2025; 16 in July 2024)</span><small>Semana, 2026</small></div>
+  </div>
+
+  <div class="two">
+    <div class="panel" id="map">
+      <h3>Schematic hazard map</h3>
+      <div class="note">Illustrative sketch, not to scale. Tap each point to see details.</div>
+      <svg viewBox="0 0 520 330" role="img" aria-label="Sketch of hazards around Ibagué">
+        <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#E2E8F0"/><stop offset="1" stop-color="#F1F5F9"/></linearGradient></defs>
+        <rect x="0" y="0" width="520" height="330" rx="12" fill="url(#g1)"/>
+        <path d="M0 40 C60 70 90 120 110 180 C125 230 120 280 100 330 L0 330Z" fill="#CBD5E1" opacity=".8"/>
+        <text x="14" y="318" font-size="11" fill="#475569">Central Cordillera</text>
+        <path d="M150 30 C175 80 200 120 230 160 C255 195 290 205 330 215 C380 228 430 250 500 300" stroke="#1D4ED8" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <text x="170" y="62" font-size="11" fill="#1D4ED8" transform="rotate(52 170 62)">Combeima River</text>
+        <ellipse cx="335" cy="205" rx="70" ry="42" fill="#64748B" opacity=".28"/>
+        <text x="306" y="262" font-size="12" font-weight="700" fill="#1E293B">Urban area</text>
+        <g class="hot" data-k="machin"><circle class="pulse" cx="70" cy="200" r="11" fill="#DC2626"/><circle cx="70" cy="200" r="11" fill="#DC2626"/><text x="56" y="230" font-size="11" font-weight="700">C. Machín</text></g>
+        <g class="hot" data-k="nevado"><circle class="pulse" cx="140" cy="28" r="11" fill="#DC2626"/><circle cx="140" cy="28" r="11" fill="#DC2626"/><text x="158" y="32" font-size="11" font-weight="700">Nevado del Tolima</text></g>
+        <g class="hot" data-k="canon"><circle class="pulse" cx="205" cy="128" r="10" fill="#0F4C81"/><circle cx="205" cy="128" r="10" fill="#0F4C81"/><text x="120" y="150" font-size="11" font-weight="700">Combeima Canyon</text></g>
+        <g class="hot" data-k="bocatoma"><circle class="pulse" cx="262" cy="178" r="9" fill="#D97706"/><circle cx="262" cy="178" r="9" fill="#D97706"/><text x="190" y="200" font-size="11" font-weight="700">Water intake</text></g>
+        <g class="hot" data-k="cerros"><circle class="pulse" cx="345" cy="160" r="9" fill="#D97706"/><circle cx="345" cy="160" r="9" fill="#D97706"/><text x="296" y="142" font-size="11" font-weight="700">Surrounding hills</text></g>
+        <g class="hot" data-k="riberas"><circle class="pulse" cx="300" cy="206" r="8" fill="#0F4C81"/><circle cx="300" cy="206" r="8" fill="#0F4C81"/><text x="216" y="232" font-size="11" font-weight="700">Riverbanks</text></g>
+        <g class="hot" data-k="falla"><line x1="130" y1="300" x2="500" y2="120" stroke="#1E293B" stroke-width="2" stroke-dasharray="6 5"/><circle cx="480" cy="130" r="8" fill="#1E293B"/><text x="418" y="112" font-size="11" font-weight="700">Ibagué Fault</text></g>
+        <g class="hot" data-k="incendios"><circle class="pulse" cx="440" cy="250" r="9" fill="#EA580C"/><circle cx="440" cy="250" r="9" fill="#EA580C"/><text x="414" y="280" font-size="11" font-weight="700">Wildfires</text></g>
+        <g transform="translate(490 30)"><path d="M0 -14 L6 6 L0 2 L-6 6Z" fill="#1E293B"/><text x="-4" y="20" font-size="10">N</text></g>
+      </svg>
+      <div id="mapInfo"><strong>Explore the map</strong>Select a point to see the hazard, the exposed area and the source.</div>
+    </div>
+
+    <div class="panel">
+      <h3>Recorded events in Ibagué, 1917–2016</h3>
+      <div class="note">Number of records by event type (DesInventar database, compiled in the Ibagué Municipal DRM Plan).</div>
+      <div class="bars" id="bars" style="margin-top:12px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CASES -->
+<section id="cases">
+  <div class="sec-head"><h2>Timeline of cases</h2><span class="tag" style="background:var(--casos)">Cases</span></div>
+  <p class="lead">From the 1959 Combeima disaster to the new Cerro Machín hazard map (November 2026). Filter by event type.</p>
+  <div class="filters" id="tlFilters"></div>
+  <div class="timeline" id="timeline"></div>
+</section>
+
+<!-- VULNERABILITIES -->
+<section id="vulnerabilities">
+  <div class="sec-head"><h2>Why is Ibagué vulnerable?</h2><span class="tag" style="background:var(--vuln)">Vulnerabilities</span></div>
+  <p class="lead">Physical, social, institutional and service-related factors that turn a natural hazard into a disaster.</p>
+  <div class="vul" id="vul"></div>
+
+  <div class="panel lahar">
+    <h3>Estimated arrival time of a Nevado del Tolima lahar along the Combeima</h3>
+    <div class="note">Based on the scenario in the Ibagué Municipal DRM Plan. Shows the window available to warn and evacuate.</div>
+    <div class="scale">
+      <div class="axis"></div>
+      <div class="pt" style="left:8%"><b>&lt; 30 min</b><span>Juntas</span></div>
+      <div class="pt" style="left:38%"><b>40 min</b><span>Villarestrepo<br>Pastales</span></div>
+      <div class="pt" style="left:66%"><b>50 min</b><span>Intake<br>Chapetón</span></div>
+      <div class="pt" style="left:92%"><b>&lt; 1 h</b><span>Urban area</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ACTORS -->
+<section id="actors">
+  <div class="sec-head"><h2>Map of national disaster risk system (SNGRD) actors in Ibagué</h2><span class="tag" style="background:var(--actores)">Actors</span></div>
+  <p class="lead">Organized by level, following Law 1523 of 2012 and the makeup of the Municipal Disaster Risk Management Council (CMGRD). Tap an actor to see its role.</p>
+  <div class="filters" id="acFilters"></div>
+  <div class="actors" id="actorsBox"></div>
+</section>
+
+<!-- CAPACITIES -->
+<section id="capacities">
+  <div class="sec-head"><h2>Installed capacities</h2><span class="tag" style="background:var(--capac)">Capacities</span></div>
+  <p class="lead">What the municipality already has, organized by the three disaster risk management processes (Law 1523 of 2012).</p>
+  <div class="cap">
+    <div class="cbox"><div class="proc">Risk knowledge</div><h4>Knowing what may happen</h4><ul>
+      <li>Continuous monitoring of Cerro Machín by the SGC (Manizales Volcanological Observatory) and a new hazard map (Nov. 2026).</li>
+      <li>Seismic microzonation study already reviewed by the CMGRD (2026).</li>
+      <li>Paleoseismology of the Ibagué Fault (SGC, 2008).</li>
+      <li>Hazard, vulnerability and risk maps for 6 settlements in the Combeima Canyon (CONPES 3570).</li>
+      <li>IDEAM alerts and the Tolima Governor's Office monitoring room.</li>
+    </ul></div>
+    <div class="cbox"><div class="proc">Risk reduction</div><h4>Preventing and mitigating</h4><ul>
+      <li>Purchase of 3,891 ha of land in the Combeima watershed (Cortolima, Asocombeima and IBAL, 1993–2005).</li>
+      <li>Levee reinforcement with heavy machinery (La Florida, 2026): the landslide caused no damage.</li>
+      <li>Alternative water sources: Cay and Chembe creeks and the Cocora River (complementary aqueduct).</li>
+      <li>Community briefings on the Machín map in urban districts 1, 2, 11, 12 and 13 (Nov. 2026).</li>
+    </ul></div>
+    <div class="cbox"><div class="proc">Disaster management</div><h4>Responding and recovering</h4><ul>
+      <li>CMGRD with committees for risk knowledge, risk reduction and disaster management (Decree 1000-1168 of 2017).</li>
+      <li>Unified Command Post (PMU) and temporary shelter (Coliseo de Ferias, Baltazar case, 2021).</li>
+      <li>Official Fire Department, Civil Defense, Red Cross, Scouts, Police and the Army's Sixth Brigade.</li>
+      <li>Alert declarations (orange alert for El Niño, 2026), public calamity (2021) and water emergency (2024).</li>
+      <li>Evacuation routes for Machín, updated with local communities.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- REFERENCES -->
+<section id="references">
+  <div class="sec-head"><h2>References</h2><span class="tag" style="background:var(--muted)">APA 7th ed.</span></div>
+  <div class="refs">
+    <input id="refSearch" type="search" placeholder="Search the references (e.g., SGC, IBAL, Combeima)…">
+    <h4>References from the activity guide</h4>
+    <ol id="refsGuide"></ol>
+    <h4>Official and technical sources</h4>
+    <ol id="refsOfficial"></ol>
+    <h4>Press</h4>
+    <ol id="refsPress"></ol>
+  </div>
+</section>
+
+</main>
+<footer>Digital mural · Phase 3 · Humanitarian Logistics Management · UNAD</footer>
+
+<script>
+/* ---------- MAP ---------- */
+const mapData={
+  machin:["Cerro Machín volcano","Active volcano 17 km west of the city, within Ibagué's jurisdiction (Toche rural district). The SGC's 2026 map shows high hazard from ash and lapilli fall (>10 cm) in some parts of Ibagué, plus pyroclastic currents and lahars. Source: SGC (2026)."],
+  nevado:["Nevado del Tolima volcano","Source of the Combeima River. A lahar would travel down the canyon and reach the urban area in less than 1 hour. About 50,000 people are exposed. Source: Ibagué Municipal DRM Plan."],
+  canon:["Combeima Canyon","Juntas, Villarestrepo, Pastales, Llanitos and Chapetón are exposed to torrential flash floods. Disasters occurred in 1959, 1987 and 2006. Sources: El Espectador; Municipal DRM Plan."],
+  bocatoma:["Combeima water intake (IBAL)","Supplies about 80% of Ibagué's water. Sediment-laden flows shut it down for more than 36 hours in May 2024 and more than 12 hours in March 2026. Sources: IBAL; Vanguardia."],
+  cerros:["Surrounding hills (north, northwest and south)","Scenario no. 1 in the Municipal DRM Plan: landslides caused mainly by logging, burning and slope cutting. Affects neighborhoods such as Alaska, Santa Cruz, Jazmín, San Antonio and Ambalá."],
+  riberas:["Urban banks of the Combeima and Chipalo rivers","Flooding in La Vega, San José, Baltazar, Uribe Uribe and the INEM area. Informal settlements on the riverbanks. Sources: Municipal DRM Plan; Radio Nacional (2021)."],
+  falla:["Ibagué Fault","Active strike-slip fault. The whole municipality is in an intermediate seismic hazard zone, and the NSR-10 seismic building code is not applied to most local infrastructure. Sources: SGC (2008); Municipal DRM Plan."],
+  incendios:["Wildfires and drought","An orange alert was declared during El Niño 2026. There were 181 wildfire and burning emergencies in July, and 75% of community aqueducts had supply problems. Source: Semana (2026)."]
+};
+document.querySelectorAll('.hot').forEach(g=>g.addEventListener('click',()=>{
+  const d=mapData[g.dataset.k];
+  document.getElementById('mapInfo').innerHTML=`<strong>${d[0]}</strong>${d[1]}`;
+}));
+
+/* ---------- BARS ---------- */
+const bars=[["Landslide",148],["Flood",107],["Flash flood",36],["Structural fire",30],["Windstorm",18],["Wildfire",13],["Storm",11],["Torrential rain",10],["Earthquake",8]];
+const bmax=148, bEl=document.getElementById('bars');
+bars.forEach(([n,v])=>{bEl.insertAdjacentHTML('beforeend',`<div class="row" title="${n}: ${v} records"><span>${n}</span><div class="track"><div class="fill" data-w="${v/bmax*100}"></div></div><b>${v}</b></div>`)});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%');io.disconnect()}}));
+io.observe(bEl);
+
+/* ---------- TIMELINE ---------- */
+const typeCol={"Flash flood":"var(--casos)","Landslide":"var(--amber)","Water":"var(--steel)","Volcano":"var(--red)","Wildfire":"var(--terra)","Prevention":"var(--capac)"};
+const events=[
+ ["Jun 29, 1959","Flash flood","Combeima River avalanche","The river swept through Villarestrepo, Juntas and part of Ibagué, leaving 120 dead and 350 homeless.","El Espectador"],
+ ["Jul 4, 1987","Flash flood","Pastales tragedy","Landslides and debris flows from La Plata, Platica, Bellavista and Peña Roja creeks left 15 dead and 2,300 homeless.","El Espectador"],
+ ["Jul 2006","Flash flood","Villarestrepo nearly wiped out","Landslides and avalanches blocked the aqueduct intake. Homes, crops and livestock were lost.","El Espectador"],
+ ["Jan 3, 2021","Landslide","Landslide in the Baltazar neighborhood","Earth fell on 7 homes and 10 more were damaged; 14 people were affected. A Unified Command Post and a shelter at the Coliseo de Ferias were set up.","La FM"],
+ ["Sep 23, 2021","Flash flood","Combeima River overflows","About 7 neighborhoods flooded and 23 houses were swept away. The mayor's office declared a public calamity.","Noticias RCN · Radio Nacional"],
+ ["Apr 27, 2022","Landslide","Landslide in the Combeima neighborhood","At least one person died and dozens were left homeless in the urban area.","Semana"],
+ ["Nov 2, 2023","Flash flood","Sudden rise in the canyon","The river rises from the snow-capped volcano and carries material from its tributary creeks.","El Colombiano"],
+ ["May 7–11, 2024","Water","Ibagué without water for over 36 hours","Debris damaged the Combeima intake. A water shortage emergency was declared.","IBAL · Vanguardia"],
+ ["May 10, 2024","Flash flood","Pico de Oro bridge collapses","A Combeima flood brought down the bridge in the Villarestrepo rural district.","Semana"],
+ ["Feb 9, 2026","Prevention","La Florida: prevention worked","Heavy rain triggered a landslide, but earlier levee reinforcement prevented damage.","RCN Radio"],
+ ["Mar 28, 2026","Water","Intake shut down again","Sediment from Seca and Las Perlas creeks clogged the sand traps. The intake was out of service for more than 12 hours.","IBAL"],
+ ["Aug 2026","Wildfire","Orange alert for El Niño","The CMGRD raised the alert level. There were 181 wildfire and burning emergencies in July.","Semana"],
+ ["Nov 11, 2026","Volcano","New Cerro Machín map","The SGC updated its 2002 hazard map. Some parts of Ibagué are now in the high hazard zone for ash fall.","SGC"],
+ ["Nov 25, 2026","Prevention","Community briefings on the map","Meetings with urban districts 1, 2, 11, 12 and 13, with an SGC representative.","PYC Noticias"]
+];
+const tl=document.getElementById('timeline');
+events.forEach(([d,ty,h,p,s])=>tl.insertAdjacentHTML('beforeend',`<div class="ev" data-t="${ty}" style="--c:${typeCol[ty]}"><div class="date">${d}<span class="chip">${ty}</span></div><h4>${h}</h4><p>${p}</p><div class="src">Source: ${s}</div></div>`));
+const tf=document.getElementById('tlFilters');
+["All",...Object.keys(typeCol)].forEach((k,i)=>{
+  const b=document.createElement('button');b.textContent=k;if(!i)b.classList.add('on');
+  b.onclick=()=>{tf.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    tl.querySelectorAll('.ev').forEach(e=>e.classList.toggle('hide',k!=="All"&&e.dataset.t!==k));};
+  tf.appendChild(b);
+});
+
+/* ---------- VULNERABILITIES ---------- */
+const vul=[
+ ["Services","Dependence on a single watershed","About 80% of the water comes from the Combeima intake, which shuts down with every sediment-laden flood (IBAL)."],
+ ["Physical","Homes on slopes and riverbanks","Entire neighborhoods sit on the surrounding hills and along the Combeima, the Chipalo and urban creeks (Municipal DRM Plan)."],
+ ["Social","Informal settlements","Families who built makeshift shelters by the river during the pandemic were the most exposed in 2021 (Radio Nacional)."],
+ ["Physical","Buildings without seismic resistance","The NSR-10 code is not applied to most local infrastructure, in an intermediate seismic hazard zone (Municipal DRM Plan)."],
+ ["Environmental","Deforestation and burning","The main causes of landslides are human: logging, burning and slope cutting. Burning increased with El Niño (Municipal DRM Plan; Semana)."],
+ ["Rural","Settlements in the canyon","Juntas, Villarestrepo and Pastales have little time to react to a lahar. A Geotec study identified 176 families to be relocated (El Espectador)."],
+ ["Community","Fragile community aqueducts","75% reported water supply problems during El Niño 2026 (Semana)."],
+ ["Institutional","Planning tools in need of updating","The Municipal DRM Plan dates from 2017–2019, and the municipal volcanic risk map is still missing (La Voz del Pueblo, 2026)."]
+];
+document.getElementById('vul').innerHTML=vul.map(([d,t,p])=>`<div class="vitem"><span class="dim">${d}</span><h4>${t}</h4><p>${p}</p></div>`).join('');
+
+/* ---------- ACTORS ---------- */
+const actors={
+ "National":[
+  ["UNGRD","National Disaster Risk Management Unit. Coordinates the SNGRD, the National Disaster Risk Management Fund and support for emergencies that exceed local capacity.","p"],
+  ["Colombian Geological Survey (SGC)","Monitors Machín 24/7, publishes the hazard map and studies the Ibagué Fault.","p"],
+  ["IDEAM","Issues hydrometeorological and landslide alerts.","p"],
+  ["DNP","National Planning Department. Sets public policy (CONPES 4058) and the Municipal Risk Index.","p"]],
+ "Departmental":[
+  ["Tolima Governor's Office · CDGRD","Its Environment and Risk Management Secretariat runs a monitoring room and provides machinery.","p"],
+  ["Cortolima","Regional environmental authority. Manages the Combeima watershed and supports municipal plans.","p"],
+  ["Army Sixth Brigade","Provides logistics and security support during emergencies.","p"]],
+ "Municipal":[
+  ["Mayor's Office · CMGRD","Coordinating body. Declares alerts and calamities and activates contingency plans.","p"],
+  ["Environment and Risk Management Secretariat","Leads risk management, monitoring, mitigation works and community outreach.","p"],
+  ["IBAL","Water utility. Runs the intakes, the contingency plan and water trucks.","p"],
+  ["Official Fire Department","Responds to wildfires and structural fires and carries out rescues.","s"],
+  ["Civil Defense · Red Cross · Scouts","Search, first aid, shelter and aid delivery.","s"],
+  ["Metropolitan Police","Evacuations, public order and support during response.","s"],
+  ["Health, Infrastructure and Education Secretariats; ICBF","Health care, public works and child protection.","p"]],
+ "Community and private":[
+  ["Community Action Boards (JAC)","Local watchers: report cracks and rising water and support censuses.","c"],
+  ["Community aqueducts","Supply rural and peri-urban areas and are highly sensitive to drought.","c"],
+  ["Asocombeima","Watershed organization. Took part in buying land to protect the watershed.","c"],
+  ["Energy, gas and telecom companies","Restore essential services and sit on the CMGRD.","c"],
+  ["Universities (UT, Unibagué, UNAD)","Research, training and technical support.","c"]]
+};
+const tagName={p:"Public",s:"Relief",c:"Community"};
+const aBox=document.getElementById('actorsBox');
+function renderActors(f){
+  aBox.innerHTML=Object.entries(actors).map(([lvl,list])=>`<div class="acol"><h4>${lvl}</h4>${list.filter(a=>f==="All"||tagName[a[2]]===f).map(a=>`<div class="actor"><b>${a[0]}</b><span class="t ${a[2]}">${tagName[a[2]]}</span><div class="role">${a[1]}</div></div>`).join('')||'<div class="note">—</div>'}</div>`).join('');
+  aBox.querySelectorAll('.actor').forEach(a=>a.onclick=()=>a.classList.toggle('open'));
+}
+const af=document.getElementById('acFilters');
+["All","Public","Relief","Community"].forEach((k,i)=>{const b=document.createElement('button');b.textContent=k;if(!i)b.classList.add('on');
+  b.onclick=()=>{af.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderActors(k)};af.appendChild(b)});
+renderActors("All");
+
+/* ---------- REFERENCES (APA 7: original title + English translation in brackets) ---------- */
+const L=u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`;
+const refsGuide=[
+ `Arias-Aranda, D., Molina, L.-M., &amp; Stantchev, V. (2021). Integración de internet de las cosas y blockchain para aumentar el rendimiento de las cadenas de suministro de ayuda humanitaria [Integrating the internet of things and blockchain to increase the performance of humanitarian aid supply chains]. <i>DYNA – Ingeniería e Industria, 96</i>(6), 653–658. ${L("https://doi.org/10.6036/10067")}`,
+ `Departamento Nacional de Planeación. (2021). <i>Política pública para reducir las condiciones de riesgo de desastres y adaptarse a los fenómenos de variabilidad climática</i> [Public policy to reduce disaster risk conditions and adapt to climate variability] (CONPES Document 4058). ${L("https://colaboracion.dnp.gov.co/CDT/Conpes/Econ%C3%B3micos/4058.pdf")}`,
+ `Macías Moreira, E. L. (2023). Logística humanitaria como estrategia de atención post-eventos adversos: revisión de casos Latinoamérica [Humanitarian logistics as a strategy for post-adverse-event response: A review of Latin American cases]. <i>Polo del Conocimiento, 8</i>(1), 1182–1193. ${L("https://dialnet.unirioja.es/servlet/articulo?codigo=9285417")}`,
+ `Unidad Nacional para la Gestión del Riesgo de Desastres. (2024). <i>Plan Nacional de Gestión del Riesgo de Desastres. Segunda actualización. Una estrategia de desarrollo 2015-2030</i> [National Disaster Risk Management Plan. Second update. A development strategy 2015-2030]. ${L("https://portal.gestiondelriesgo.gov.co/Documents/PNGRD/PNGRD2daactualizacion.pdf")}`,
+ `World Economic Forum. (2024). <i>Global risks report 2024</i> (19th ed.). ${L("https://www.weforum.org/publications/global-risks-report-2024/")}`
+];
+const refsOfficial=[
+ `Alcaldía de Ibagué. (2019). <i>Plan Municipal de Gestión del Riesgo de Desastres de Ibagué</i> [Ibagué Municipal Disaster Risk Management Plan] (PLA-GAM-04, version 01). ${L("https://ibague.gov.co/portal/admin/archivos/publicaciones/2019/26653-DOC-20190813.pdf")}`,
+ `Corporación Autónoma Regional del Tolima. (2014). <i>Cartilla Cañón del Combeima: estrategias de mitigación del riesgo (CONPES 3570)</i> [Combeima Canyon booklet: Risk mitigation strategies (CONPES 3570)]. ${L("https://binet.cortolima.gov.co/images/Gestion_riesgo_PMGRD/PMGRD_subir/costas_inundacion_2010-2011/cartillas/Cartilla%20Ca%C3%B1on%20del%20Combeima%20avr%202014.pdf")}`,
+ `Departamento Administrativo Nacional de Estadística. (2019). <i>Censo Nacional de Población y Vivienda 2018: Ibagué, Tolima</i> [2018 National Population and Housing Census: Ibagué, Tolima] [Infographic]. ${L("https://sitios.dane.gov.co/cnpv/app/views/informacion/perfiles/73001_infografia.pdf")}`,
+ `Empresa Ibaguereña de Acueducto y Alcantarillado. (2024). <i>Listo Combeima</i> [Combeima ready] [Statement transcript]. ${L("https://ibal.gov.co/wp-content/uploads/2024/05/Listo-Combeima.pdf")}`,
+ `Empresa Ibaguereña de Acueducto y Alcantarillado. (2026, March 29). <i>Creciente río Combeima</i> [Combeima River flood] [Transcript of the general manager's statement]. ${L("https://ibal.gov.co/wp-content/uploads/2026/05/Gerente-Creciente-rio-Combeima-28-de-mayo2026-.pdf")}`,
+ `Ley 1523 de 2012 [Law 1523 of 2012]. Por la cual se adopta la política nacional de gestión del riesgo de desastres y se establece el Sistema Nacional de Gestión del Riesgo de Desastres [Adopting the national disaster risk management policy and establishing the National Disaster Risk Management System]. April 24, 2012. D.O. No. 48.411.`,
+ `Servicio Geológico Colombiano. (2008). <i>Paleosismología de la Falla de Ibagué</i> [Paleoseismology of the Ibagué Fault] (Publicaciones Geológicas Especiales, 29). ${L("https://www2.sgc.gov.co/MGC/Paginas/falla-Ibague.aspx")}`,
+ `Servicio Geológico Colombiano. (2026, November 11). <i>El SGC presenta la actualización del mapa de amenaza del volcán Cerro Machín</i> [The SGC presents the updated hazard map of the Cerro Machín volcano]. ${L("https://www2.sgc.gov.co/Noticias/Paginas/El-SGC-presenta-la-actualizacion-del-mapa-de-amenaza-del-volcan-Cerro-Machin.aspx")}`
+];
+const refsPress=[
+ `El Colombiano. (2023, November 3). Emergencia en Ibagué: creciente súbita de quebrada de Combeima prende las alarmas [Emergency in Ibagué: Sudden rise of Combeima creek sets off alarms]. ${L("https://www.elcolombiano.com/colombia/emergencia-en-ibague-creciente-subita-de-quebrada-de-combeima-prende-las-alarmas-HH23064650")}`,
+ `El Espectador. (n.d.). Riesgo en el cañón del Combeima, Ibagué [Risk in the Combeima Canyon, Ibagué]. ${L("https://www.elespectador.com/colombia/mas-regiones/riesgo-en-el-canon-del-combeima-ibague-article-563903/")}`,
+ `La FM. (2021, January 3). Emergencia en Ibagué: varios afectados por avalancha en barrio Baltazar [Emergency in Ibagué: Several affected by avalanche in Baltazar neighborhood]. ${L("https://www.lafm.com.co/colombia/emergencia-en-ibague-varios-afectados-por-avalancha-en-barrio-baltazar")}`,
+ `La Voz del Pueblo. (2026, November 22). Alcaldía de Ibagué revisará aspectos técnicos para avanzar en medidas de gestión del riesgo [Ibagué mayor's office will review technical aspects to advance risk management measures]. ${L("https://vozdelpueblo920am.com/alcaldia-de-ibague-revisara-aspectos-tecnicos-para-avanzar-en-medidas-de-gestion-del-riesgo/")}`,
+ `Noticias RCN. (2021, September 23). Grave emergencia en Ibagué por desbordamiento del río Combeima [Serious emergency in Ibagué as the Combeima River overflows]. ${L("https://www.noticiasrcn.com/colombia/grave-emergencia-en-ibague-por-desbordamiento-del-rio-combeima-388539")}`,
+ `PYC Noticias. (2026). Nuevo mapa del volcán Cerro Machín: Ibagué socializará zonas de amenaza con cinco comunas [New Cerro Machín volcano map: Ibagué will share hazard zones with five urban districts]. ${L("https://canalpyc.com/nuevo-mapa-amenaza-volcan-cerro-machin-ibague/")}`,
+ `Radio Nacional de Colombia. (2021). Calamidad pública en Ibagué por desbordamiento del río Combeima [Public calamity in Ibagué after the Combeima River overflows]. ${L("https://radionacional.co/noticias-colombia/calamidad-publica-en-ibague-desbordamiento-del-rio-combeima")}`,
+ `Radio Nacional de Colombia. (2024). La Alcaldía de Ibagué declaró emergencia por desabastecimiento de agua [Ibagué mayor's office declared a water shortage emergency]. ${L("https://radionacional.co/noticias-colombia/desabastecimiento-de-agua-ibague-medidas")}`,
+ `RCN Radio. (2026, February 9). Deslizamiento de tierra en Ibagué activó monitoreo preventivo en la zona de La Florida [Landslide in Ibagué triggered preventive monitoring in La Florida]. ${L("https://newsroom.rcnradio.com/colombia/deslizamiento-de-tierra-en-ibague-activo-monitoreo-preventivo-en-la-zona-de-la-florida")}`,
+ `RCN Radio. (n.d.). Refuerzan rutas de evacuación en Ibagué ante riesgo volcánico del cerro Machín [Evacuation routes reinforced in Ibagué due to Cerro Machín volcanic risk]. ${L("https://newsroom.rcnradio.com/colombia/refuerzan-rutas-de-evacuacion-en-ibague-ante-riesgo-volcanico-del-cerro-machin")}`,
+ `Semana. (2022, April 27). Derrumbe en barrio de Ibagué deja a una persona muerta y decenas de afectados [Landslide in Ibagué neighborhood leaves one dead and dozens affected]. ${L("https://www.semana.com/nacion/articulo/derrumbe-en-barrio-de-ibague-deja-a-una-persona-muerta-y-decenas-de-afectados/202211/")}`,
+ `Semana. (2024, May 10). Emergencia en el Cañón del Combeima, Tolima: puente se cae tras creciente de un río [Emergency in the Combeima Canyon, Tolima: Bridge collapses after river flood]. ${L("https://www.semana.com/nacion/articulo/emergencia-en-el-canon-del-combeima-tolima-puente-se-cae-tras-creciente-de-un-rio/202456/")}`,
+ `Semana. (2026, August 5). Alerta naranja en Ibagué por impactos del fenómeno de El Niño [Orange alert in Ibagué due to El Niño impacts]. ${L("https://www.semana.com/nacion/regionales/articulo/alerta-naranja-en-ibague-por-impactos-del-fenomeno-de-el-nino/202611/")}`,
+ `Vanguardia. (2024, May 8). Cierre de bocatoma por creciente de río tiene a Ibagué sin agua [Intake closure due to river flood leaves Ibagué without water]. ${L("https://www.vanguardia.com/colombia/2024/05/08/cierre-de-bocatoma-por-creciente-de-rio-tiene-a-ibague-sin-agua/")}`
+];
+const put=(id,arr)=>document.getElementById(id).innerHTML=arr.map(r=>`<li>${r}</li>`).join('');
+put('refsGuide',refsGuide);put('refsOfficial',refsOfficial);put('refsPress',refsPress);
+document.getElementById('refSearch').addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase();
+  document.querySelectorAll('.refs li').forEach(li=>li.style.display=li.textContent.toLowerCase().includes(q)?'':'none');
+});
+
+/* ---------- active nav ---------- */
+const links=[...document.querySelectorAll('nav.tabs a')];
+const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('section').forEach(s=>so.observe(s));
+</script>
+</body>
+</html>
